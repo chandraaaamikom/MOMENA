@@ -1,0 +1,64 @@
+---
+import type { Package } from '../../types/database';
+import { formatCurrency } from '../../lib/utils';
+import { buildWhatsAppRedirectPath } from '../../lib/whatsapp';
+
+interface Props {
+  packages: Package[];
+}
+
+const { packages } = Astro.props;
+---
+
+<section id="paket" class="section-padding bg-cream-dark/50">
+  <div class="section-container">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-sm font-medium uppercase tracking-[0.2em] text-gold">Harga</p>
+      <h2 class="mt-2 font-display text-3xl text-charcoal sm:text-4xl">Paket Layanan</h2>
+      <p class="mt-3 text-charcoal-soft">Investasi sekali untuk kenangan digital yang abadi</p>
+    </div>
+
+    <div class="mt-12 grid gap-6 lg:grid-cols-3">
+      {
+        packages.map((pkg) => (
+          <article
+            class:list={[
+              'relative flex flex-col rounded-2xl border bg-white-soft p-8 transition',
+              pkg.is_popular
+                ? 'border-brown shadow-lg shadow-brown/10 ring-1 ring-brown/20'
+                : 'border-brown/10 hover:border-brown/20',
+            ]}
+          >
+            {pkg.is_popular && (
+              <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brown px-4 py-1 text-xs font-medium text-white">
+                Paling Populer
+              </span>
+            )}
+            <h3 class="font-display text-2xl text-charcoal">{pkg.name}</h3>
+            <p class="mt-2 text-sm text-charcoal-soft">{pkg.description}</p>
+            <p class="mt-6 font-display text-3xl text-brown">{formatCurrency(pkg.price)}</p>
+            <ul class="mt-6 flex-1 space-y-3">
+              {pkg.features.map((feature) => (
+                <li class="flex items-start gap-2 text-sm text-charcoal-soft">
+                  <svg class="mt-0.5 h-4 w-4 shrink-0 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  {feature}
+                </li>
+              ))}
+            </ul>
+            <a href={buildWhatsAppRedirectPath(null, pkg.id)} class="btn-whatsapp mt-8 w-full">
+              Pilih Paket
+            </a>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

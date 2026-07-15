@@ -1,0 +1,50 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import { TEMPLATE_CATEGORIES } from '../../../types/database';
+
+const error = Astro.url.searchParams.get('error');
+---
+
+<AdminLayout title="Tambah Template — MOMENA Admin">
+  <div class="mb-6">
+    <a href="/admin/templates" class="text-sm text-brown hover:underline">← Kembali</a>
+    <h1 class="mt-2 text-2xl font-semibold">Tambah Template</h1>
+  </div>
+
+  {error && (
+    <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+  )}
+
+  <form action="/api/admin/templates" method="POST" class="admin-card max-w-2xl">
+    <input type="hidden" name="action" value="create" />
+
+    <FormField label="Judul Template" name="title" required placeholder="Ethereal Bloom" />
+    <FormField label="Slug (opsional)" name="slug" placeholder="ethereal-bloom" helpText="Kosongkan untuk auto-generate dari judul" />
+    <FormField label="Deskripsi" name="description" type="textarea" rows={4} required />
+    <FormField
+      label="Kategori"
+      name="category"
+      type="select"
+      options={TEMPLATE_CATEGORIES.map((c) => ({ value: c.value, label: c.label }))}
+    />
+    <FormField label="URL Thumbnail" name="thumbnail_url" required placeholder="https://..." />
+    <FormField label="URL Preview" name="preview_url" placeholder="https://..." />
+    <FormField label="Harga Mulai (IDR)" name="price_start" type="number" required value={749000} />
+
+    <div class="mb-4 flex flex-wrap gap-6">
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_featured" class="rounded border-gray-300" />
+        Template Unggulan
+      </label>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_active" checked class="rounded border-gray-300" />
+        Aktif
+      </label>
+    </div>
+
+    <button type="submit" class="btn-primary">Simpan Template</button>
+  </form>
+</AdminLayout>

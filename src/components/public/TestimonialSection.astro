@@ -1,0 +1,58 @@
+---
+import type { Testimonial } from '../../types/database';
+
+interface Props {
+  testimonials: Testimonial[];
+}
+
+const { testimonials } = Astro.props;
+---
+
+<section id="testimoni" class="section-padding bg-cream-dark/50">
+  <div class="section-container">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-sm font-medium uppercase tracking-[0.2em] text-gold">Testimoni</p>
+      <h2 class="mt-2 font-display text-3xl text-charcoal sm:text-4xl">Apa Kata Mereka</h2>
+    </div>
+
+    <div class="mt-12 grid gap-6 md:grid-cols-3">
+      {
+        testimonials.map((item) => (
+          <blockquote class="card-soft flex flex-col">
+            <div class="flex gap-1">
+              {
+                Array.from({ length: item.rating }).map(() => (
+                  <svg class="h-4 w-4 text-gold" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                ))
+              }
+            </div>
+            <p class="mt-4 flex-1 text-sm leading-relaxed text-charcoal-soft">"{item.message}"</p>
+            <footer class="mt-6 flex items-center gap-3 border-t border-brown/10 pt-4">
+              {
+                item.image_url ? (
+                  <img src={item.image_url} alt={item.client_name} class="h-10 w-10 rounded-full object-cover" />
+                ) : (
+                  <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blush/30 text-sm font-medium text-brown">
+                    {item.client_name.charAt(0)}
+                  </div>
+                )
+              }
+              <div>
+                <cite class="not-italic font-medium text-charcoal">{item.client_name}</cite>
+                <p class="text-xs text-charcoal-soft">{item.role}</p>
+              </div>
+            </footer>
+          </blockquote>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

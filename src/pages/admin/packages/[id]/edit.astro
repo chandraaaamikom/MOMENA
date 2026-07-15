@@ -1,0 +1,48 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+import { featuresToText } from '../../../../lib/utils';
+
+const { id } = Astro.params;
+const supabase = Astro.locals.supabase;
+const error = Astro.url.searchParams.get('error');
+
+if (!id) return Astro.redirect('/admin/packages');
+
+const { data: pkg } = await supabase.from('packages').select('*').eq('id', id).maybeSingle();
+if (!pkg) return Astro.redirect('/admin/packages');
+
+const featuresText = featuresToText(pkg.features);
+---
+
+<AdminLayout title={`Edit ${pkg.name} — MOMENA Admin`}>
+  <div class="mb-6">
+    <a href="/admin/packages" class="text-sm text-brown hover:underline">← Kembali</a>
+    <h1 class="mt-2 text-2xl font-semibold">Edit Paket</h1>
+  </div>
+
+  {error && <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+  <form action="/api/admin/packages" method="POST" class="admin-card max-w-2xl">
+    <input type="hidden" name="action" value="update" />
+    <input type="hidden" name="id" value={pkg.id} />
+    <FormField label="Nama Paket" name="name" required value={pkg.name} />
+    <FormField label="Slug" name="slug" value={pkg.slug} />
+    <FormField label="Deskripsi" name="description" type="textarea" rows={3} required value={pkg.description} />
+    <FormField label="Harga (IDR)" name="price" type="number" required value={pkg.price} />
+    <FormField label="Fitur (satu per baris)" name="features" type="textarea" rows={6} value={featuresText} />
+    <div class="mb-4 flex flex-wrap gap-6">
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_popular" checked={pkg.is_popular} class="rounded border-gray-300" />
+        Paket Populer
+      </label>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_active" checked={pkg.is_active} class="rounded border-gray-300" />
+        Aktif
+      </label>
+    </div>
+    <button type="submit" class="btn-primary">Perbarui Paket</button>
+  </form>
+</AdminLayout>

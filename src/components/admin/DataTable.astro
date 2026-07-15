@@ -1,0 +1,44 @@
+---
+interface Column {
+  key: string;
+  label: string;
+}
+
+interface Props {
+  columns: Column[];
+  emptyMessage?: string;
+}
+
+const { columns, emptyMessage = 'Belum ada data.' } = Astro.props;
+---
+
+<div class="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+  <table class="min-w-full divide-y divide-gray-200">
+    <thead class="bg-gray-50">
+      <tr>
+        {
+          columns.map((col) => (
+            <th
+              scope="col"
+              class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500"
+            >
+              {col.label}
+            </th>
+          ))
+        }
+        <th scope="col" class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
+          Aksi
+        </th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100">
+      <slot name="rows">
+        <tr>
+          <td colspan={columns.length + 1} class="px-4 py-8 text-center text-sm text-gray-500">
+            {emptyMessage}
+          </td>
+        </tr>
+      </slot>
+    </tbody>
+  </table>
+</div>

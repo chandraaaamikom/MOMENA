@@ -1,0 +1,58 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import DataTable from '../../../components/admin/DataTable.astro';
+
+const supabase = Astro.locals.supabase;
+const success = Astro.url.searchParams.get('success');
+
+const { data: faqs } = await supabase
+  .from('faqs')
+  .select('*')
+  .order('sort_order', { ascending: true });
+---
+
+<AdminLayout title="FAQ — MOMENA Admin">
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">FAQ</h1>
+      <p class="text-sm text-gray-500">Kelola pertanyaan umum</p>
+    </div>
+    <a href="/admin/faqs/create" class="btn-primary text-sm">+ Tambah FAQ</a>
+  </div>
+
+  {success && (
+    <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">Data berhasil diperbarui.</div>
+  )}
+
+  <DataTable columns={[
+    { key: 'question', label: 'Pertanyaan' },
+    { key: 'order', label: 'Urutan' },
+    { key: 'status', label: 'Status' },
+  ]}>
+    <Fragment slot="rows">
+      {
+        (faqs ?? []).map((faq) => (
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-medium">{faq.question}</td>
+            <td class="px-4 py-3 text-sm">{faq.sort_order}</td>
+            <td class="px-4 py-3 text-sm">
+              <span class={faq.is_active ? 'text-green-600' : 'text-red-500'}>
+                {faq.is_active ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right text-sm">
+              <a href={`/admin/faqs/${faq.id}/edit`} class="text-brown hover:underline">Edit</a>
+              <form action="/api/admin/faqs" method="POST" class="ml-3 inline" onsubmit="return confirm('Hapus FAQ ini?')">
+                <input type="hidden" name="action" value="delete" />
+                <input type="hidden" name="id" value={faq.id} />
+                <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+              </form>
+            </td>
+          </tr>
+        ))
+      }
+    </Fragment>
+  </DataTable>
+</AdminLayout>

@@ -1,0 +1,87 @@
+---
+import type { Template } from '../../types/database';
+import { formatCurrency, getCategoryLabel } from '../../lib/utils';
+
+interface Props {
+  templates: Template[];
+  showAllLink?: boolean;
+  title?: string;
+  subtitle?: string;
+}
+
+const {
+  templates,
+  showAllLink = true,
+  title = 'Katalog Template',
+  subtitle = 'Pilih desain yang paling mencerminkan kisah cinta Anda',
+} = Astro.props;
+---
+
+<section id="katalog" class="section-padding">
+  <div class="section-container">
+    {
+      (title || subtitle || showAllLink) && (
+        <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            {title && (
+              <>
+                <p class="text-sm font-medium uppercase tracking-[0.2em] text-gold">Template</p>
+                <h2 class="mt-2 font-display text-3xl text-charcoal sm:text-4xl">{title}</h2>
+              </>
+            )}
+            {subtitle && <p class="mt-2 max-w-lg text-charcoal-soft">{subtitle}</p>}
+          </div>
+          {showAllLink && (
+            <a href="/katalog" class="btn-secondary shrink-0 text-sm">Lihat Semua Template</a>
+          )}
+        </div>
+      )
+    }
+
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        templates.map((template) => (
+          <article class="group overflow-hidden rounded-2xl border border-brown/10 bg-white-soft transition hover:shadow-lg hover:shadow-brown/5">
+            <a href={`/katalog/${template.slug}`} class="block">
+              <div class="relative aspect-[4/3] overflow-hidden">
+                <img
+                  src={template.thumbnail_url}
+                  alt={template.title}
+                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  loading="lazy"
+                />
+                {template.is_featured && (
+                  <span class="absolute left-3 top-3 rounded-full bg-gold px-3 py-1 text-xs font-medium text-white">
+                    Unggulan
+                  </span>
+                )}
+              </div>
+              <div class="p-5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-medium uppercase tracking-wider text-blush-deep">
+                    {getCategoryLabel(template.category)}
+                  </span>
+                  <span class="text-sm font-medium text-brown">dari {formatCurrency(template.price_start)}</span>
+                </div>
+                <h3 class="mt-2 font-display text-xl text-charcoal">{template.title}</h3>
+                <p class="mt-2 line-clamp-2 text-sm text-charcoal-soft">{template.description}</p>
+              </div>
+            </a>
+          </article>
+        ))
+      }
+    </div>
+
+    {
+      templates.length === 0 && (
+        <p class="mt-8 text-center text-charcoal-soft">Belum ada template tersedia.</p>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

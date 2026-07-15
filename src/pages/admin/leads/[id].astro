@@ -1,0 +1,101 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import StatusBadge from '../../../components/admin/StatusBadge.astro';
+import { formatDate } from '../../../lib/utils';
+import { buildWhatsAppUrl } from '../../../lib/whatsapp';
+import { LEAD_STATUSES } from '../../../types/database';
+import { getWhatsAppSettings } from '../../../lib/supabase';
+
+const { id } = Astro.params;
+const supabase = Astro.locals.supabase;
+const success = Astro.url.searchParams.get('success');
+const error = Astro.url.searchParams.get('error');
+
+if (!id) return Astro.redirect('/admin/leads');
+
+const { data: lead } = await supabase
+  .from('leads')
+  .select('*, templates(title, slug), packages(name, slug, price)')
+  .eq('id', id)
+  .maybeSingle();
+
+if (!lead) return Astro.redirect('/admin/leads');
+
+const settings = await getWhatsAppSettings(supabase);
+const chatUrl = settings ? buildWhatsAppUrl(settings.admin_phone, lead.message) : '#';
+---
+
+<AdminLayout title="Detail Lead — MOMENA Admin">
+  <div class="mb-6">
+    <a href="/admin/leads" class="text-sm text-brown hover:underline">← Kembali ke Leads</a>
+    <h1 class="mt-2 text-2xl font-semibold">Detail Lead</h1>
+  </div>
+
+  {success && (
+    <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">Status berhasil diperbarui.</div>
+  )}
+  {error && (
+    <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+  )}
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="admin-card space-y-4">
+      <div>
+        <p class="text-xs uppercase text-gray-500">Tanggal</p>
+        <p class="text-sm">{formatDate(lead.created_at)}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase text-gray-500">Status</p>
+        <div class="mt-1"><StatusBadge status={lead.status} /></div>
+      </div>
+      <div>
+        <p class="text-xs uppercase text-gray-500">Template</p>
+        <p class="text-sm">{lead.templates?.title ?? '—'}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase text-gray-500">Paket</p>
+        <p class="text-sm">{lead.packages?.name ?? '—'}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase text-gray-500">Source</p>
+        <p class="text-sm">{lead.source}</p>
+      </div>
+      <div>
+        <p class="text-xs uppercase text-gray-500">Pesan WhatsApp</p>
+        <p class="mt-1 whitespace-pre-wrap rounded-lg bg-gray-50 p-4 text-sm">{lead.message}</p>
+      </div>
+      <a href={chatUrl} target="_blank" rel="noopener noreferrer" class="btn-whatsapp inline-flex text-sm">
+        Chat Ulang via WhatsApp
+      </a>
+    </div>
+
+    <div class="admin-card">
+      <h2 class="mb-4 text-lg font-semibold">Ubah Status</h2>
+      <form action="/api/admin/leads" method="POST" class="space-y-4">
+        <input type="hidden" name="action" value="update_status" />
+        <input type="hidden" name="id" value={lead.id} />
+        <div>
+          <label for="status" class="label-field">Status Lead</label>
+          <select id="status" name="status" class="input-field">
+            {
+              LEAD_STATUSES.map((s) => (
+                <option value={s.value} selected={lead.status === s.value}>
+                  {s.label}
+                </option>
+              ))
+            }
+          </select>
+        </div>
+        <button type="submit" class="btn-primary text-sm">Simpan Status</button>
+      </form>
+
+      <form action="/api/admin/leads" method="POST" class="mt-8 border-t border-gray-200 pt-6" onsubmit="return confirm('Hapus lead ini?')">
+        <input type="hidden" name="action" value="delete" />
+        <input type="hidden" name="id" value={lead.id} />
+        <button type="submit" class="text-sm text-red-600 hover:underline">Hapus Lead</button>
+      </form>
+    </div>
+  </div>
+</AdminLayout>

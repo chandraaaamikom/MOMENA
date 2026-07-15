@@ -1,0 +1,58 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import DataTable from '../../../components/admin/DataTable.astro';
+
+const supabase = Astro.locals.supabase;
+const success = Astro.url.searchParams.get('success');
+
+const { data: portfolios } = await supabase
+  .from('portfolios')
+  .select('*')
+  .order('created_at', { ascending: false });
+---
+
+<AdminLayout title="Portfolio — MOMENA Admin">
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Portfolio</h1>
+      <p class="text-sm text-gray-500">Kelola contoh karya MOMENA</p>
+    </div>
+    <a href="/admin/portfolios/create" class="btn-primary text-sm">+ Tambah Portfolio</a>
+  </div>
+
+  {success && (
+    <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">Data berhasil diperbarui.</div>
+  )}
+
+  <DataTable columns={[
+    { key: 'title', label: 'Judul' },
+    { key: 'client', label: 'Klien' },
+    { key: 'status', label: 'Status' },
+  ]}>
+    <Fragment slot="rows">
+      {
+        (portfolios ?? []).map((item) => (
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-medium">{item.title}</td>
+            <td class="px-4 py-3 text-sm">{item.client_name}</td>
+            <td class="px-4 py-3 text-sm">
+              <span class={item.is_active ? 'text-green-600' : 'text-red-500'}>
+                {item.is_active ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-right text-sm">
+              <a href={`/admin/portfolios/${item.id}/edit`} class="text-brown hover:underline">Edit</a>
+              <form action="/api/admin/portfolios" method="POST" class="ml-3 inline" onsubmit="return confirm('Hapus portfolio ini?')">
+                <input type="hidden" name="action" value="delete" />
+                <input type="hidden" name="id" value={item.id} />
+                <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+              </form>
+            </td>
+          </tr>
+        ))
+      }
+    </Fragment>
+  </DataTable>
+</AdminLayout>

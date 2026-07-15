@@ -1,0 +1,76 @@
+---
+export const prerender = false;
+
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import Navbar from '../../components/public/Navbar.astro';
+import TemplateGrid from '../../components/public/TemplateGrid.astro';
+import Footer from '../../components/public/Footer.astro';
+import { getActiveTemplates } from '../../lib/supabase';
+import { buildWhatsAppRedirectPath } from '../../lib/whatsapp';
+import { TEMPLATE_CATEGORIES } from '../../types/database';
+
+const supabase = Astro.locals.supabase;
+const category = Astro.url.searchParams.get('category') ?? '';
+
+const templates = await getActiveTemplates(supabase, {
+  category: category || undefined,
+});
+
+const whatsappUrl = buildWhatsAppRedirectPath();
+---
+
+<PublicLayout title="Katalog Template — MOMENA">
+  <Navbar whatsappUrl={whatsappUrl} />
+  <main class="pt-20 sm:pt-24">
+    <section class="section-padding pb-8">
+      <div class="section-container">
+        <p class="text-sm font-medium uppercase tracking-[0.2em] text-gold">Katalog</p>
+        <h1 class="mt-2 font-display text-4xl text-charcoal sm:text-5xl">Template Website Couple</h1>
+        <p class="mt-4 max-w-2xl text-charcoal-soft">
+          Jelajahi koleksi template elegan kami. Setiap desain siap dipersonalisasi sesuai cerita cinta Anda.
+        </p>
+
+        <div class="mt-8 flex flex-wrap gap-2">
+          <a
+            href="/katalog"
+            class:list={[
+              'rounded-full px-4 py-2 text-sm font-medium transition',
+              !category ? 'bg-brown text-white' : 'bg-white-soft text-charcoal-soft hover:bg-cream-dark',
+            ]}
+          >
+            Semua
+          </a>
+          {
+            TEMPLATE_CATEGORIES.map((cat) => (
+              <a
+                href={`/katalog?category=${cat.value}`}
+                class:list={[
+                  'rounded-full px-4 py-2 text-sm font-medium transition',
+                  category === cat.value
+                    ? 'bg-brown text-white'
+                    : 'bg-white-soft text-charcoal-soft hover:bg-cream-dark',
+                ]}
+              >
+                {cat.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <TemplateGrid
+      templates={templates}
+      showAllLink={false}
+      title=""
+      subtitle=""
+    />
+  </main>
+  <Footer />
+</PublicLayout>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

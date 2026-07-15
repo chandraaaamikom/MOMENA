@@ -1,0 +1,113 @@
+---
+export const prerender = false;
+
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import Navbar from '../../components/public/Navbar.astro';
+import Footer from '../../components/public/Footer.astro';
+import { getTemplateBySlug, getActivePackages } from '../../lib/supabase';
+import { formatCurrency, getCategoryLabel } from '../../lib/utils';
+import { buildWhatsAppRedirectPath } from '../../lib/whatsapp';
+
+const { slug } = Astro.params;
+const supabase = Astro.locals.supabase;
+
+if (!slug) {
+  return Astro.redirect('/katalog');
+}
+
+const template = await getTemplateBySlug(supabase, slug);
+
+if (!template) {
+  return Astro.redirect('/katalog');
+}
+
+const packages = await getActivePackages(supabase);
+const whatsappUrl = buildWhatsAppRedirectPath();
+---
+
+<PublicLayout title={`${template.title} — MOMENA`}>
+  <Navbar whatsappUrl={whatsappUrl} />
+  <main class="pt-20 sm:pt-24">
+    <section class="section-padding">
+      <div class="section-container">
+        <a href="/katalog" class="inline-flex items-center gap-1 text-sm text-brown hover:text-charcoal">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Kembali ke Katalog
+        </a>
+
+        <div class="mt-8 grid gap-10 lg:grid-cols-2">
+          <div class="overflow-hidden rounded-3xl border border-brown/10">
+            <img
+              src={template.thumbnail_url}
+              alt={template.title}
+              class="aspect-[4/3] w-full object-cover lg:aspect-auto lg:min-h-[480px]"
+            />
+          </div>
+
+          <div>
+            <span class="text-xs font-medium uppercase tracking-wider text-blush-deep">
+              {getCategoryLabel(template.category)}
+            </span>
+            <h1 class="mt-2 font-display text-4xl text-charcoal">{template.title}</h1>
+            <p class="mt-2 text-lg text-brown">Mulai dari {formatCurrency(template.price_start)}</p>
+            <p class="mt-6 leading-relaxed text-charcoal-soft">{template.description}</p>
+
+            {
+              template.preview_url && (
+                <a
+                  href={template.preview_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-secondary mt-6 inline-flex"
+                >
+                  Preview Template
+                </a>
+              )
+            }
+
+            <div class="mt-10">
+              <h2 class="font-display text-2xl text-charcoal">Pilih Paket</h2>
+              <p class="mt-2 text-sm text-charcoal-soft">Pilih paket lalu lanjutkan ke WhatsApp untuk konsultasi</p>
+
+              <div class="mt-6 space-y-4">
+                {
+                  packages.map((pkg) => (
+                    <div class="flex flex-col gap-4 rounded-2xl border border-brown/10 bg-white-soft p-5 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <h3 class="font-medium text-charcoal">{pkg.name}</h3>
+                          {pkg.is_popular && (
+                            <span class="rounded-full bg-blush/30 px-2 py-0.5 text-[10px] font-medium uppercase text-brown">
+                              Populer
+                            </span>
+                          )}
+                        </div>
+                        <p class="mt-1 text-sm text-charcoal-soft">{pkg.description}</p>
+                        <p class="mt-2 font-display text-xl text-brown">{formatCurrency(pkg.price)}</p>
+                      </div>
+                      <a
+                        href={buildWhatsAppRedirectPath(template.id, pkg.id)}
+                        class="btn-whatsapp shrink-0"
+                      >
+                        Pilih & Chat WhatsApp
+                      </a>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</PublicLayout>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

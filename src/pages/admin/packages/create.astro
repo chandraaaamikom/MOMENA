@@ -1,0 +1,44 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import FormField from '../../../components/admin/FormField.astro';
+
+const error = Astro.url.searchParams.get('error');
+---
+
+<AdminLayout title="Tambah Paket — MOMENA Admin">
+  <div class="mb-6">
+    <a href="/admin/packages" class="text-sm text-brown hover:underline">← Kembali</a>
+    <h1 class="mt-2 text-2xl font-semibold">Tambah Paket</h1>
+  </div>
+
+  {error && <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+  <form action="/api/admin/packages" method="POST" class="admin-card max-w-2xl">
+    <input type="hidden" name="action" value="create" />
+    <FormField label="Nama Paket" name="name" required placeholder="Premium" />
+    <FormField label="Slug (opsional)" name="slug" placeholder="premium" />
+    <FormField label="Deskripsi" name="description" type="textarea" rows={3} required />
+    <FormField label="Harga (IDR)" name="price" type="number" required value={1299000} />
+    <FormField
+      label="Fitur (satu per baris)"
+      name="features"
+      type="textarea"
+      rows={6}
+      placeholder="Semua template&#10;Custom domain&#10;Revisi 3x"
+      helpText="Tulis setiap fitur di baris baru"
+    />
+    <div class="mb-4 flex flex-wrap gap-6">
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_popular" class="rounded border-gray-300" />
+        Paket Populer
+      </label>
+      <label class="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_active" checked class="rounded border-gray-300" />
+        Aktif
+      </label>
+    </div>
+    <button type="submit" class="btn-primary">Simpan Paket</button>
+  </form>
+</AdminLayout>

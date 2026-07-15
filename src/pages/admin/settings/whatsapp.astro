@@ -1,0 +1,77 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import { buildWhatsAppMessage, buildWhatsAppUrl } from '../../../lib/whatsapp';
+
+const supabase = Astro.locals.supabase;
+const success = Astro.url.searchParams.get('success');
+const error = Astro.url.searchParams.get('error');
+
+const { data: settings } = await supabase
+  .from('whatsapp_settings')
+  .select('*')
+  .order('updated_at', { ascending: false })
+  .limit(1)
+  .maybeSingle();
+
+if (!settings) {
+  throw new Error('WhatsApp settings not found. Run Supabase migration.');
+}
+
+const previewMessage = buildWhatsAppMessage({ defaultMessage: settings.default_message });
+const previewUrl = buildWhatsAppUrl(settings.admin_phone, previewMessage);
+---
+
+<AdminLayout title="WhatsApp Settings — MOMENA Admin">
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold">Pengaturan WhatsApp</h1>
+    <p class="text-sm text-gray-500">Nomor admin dan template pesan otomatis</p>
+  </div>
+
+  {success && (
+    <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">Pengaturan berhasil diperbarui.</div>
+  )}
+  {error && (
+    <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+  )}
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <form action="/api/admin/whatsapp" method="POST" class="admin-card">
+      <input type="hidden" name="id" value={settings.id} />
+      <FormField
+        label="Nomor WhatsApp Admin"
+        name="admin_phone"
+        required
+        value={settings.admin_phone}
+        helpText="Format: 6281234567890 (tanpa +, spasi, atau strip)"
+      />
+      <FormField
+        label="Pesan Default"
+        name="default_message"
+        type="textarea"
+        rows={4}
+        required
+        value={settings.default_message}
+        helpText="Digunakan jika user tidak memilih template/paket spesifik"
+      />
+      <label class="mb-4 flex items-center gap-2 text-sm">
+        <input type="checkbox" name="is_active" checked={settings.is_active} class="rounded border-gray-300" />
+        Aktif
+      </label>
+      <button type="submit" class="btn-primary text-sm">Simpan Pengaturan</button>
+    </form>
+
+    <div class="admin-card">
+      <h2 class="mb-4 text-lg font-semibold">Preview Pesan</h2>
+      <div class="rounded-xl bg-gray-50 p-4">
+        <p class="whitespace-pre-wrap text-sm text-gray-700">{previewMessage}</p>
+      </div>
+      <p class="mt-4 text-xs text-gray-500 break-all">URL: {previewUrl}</p>
+      <a href={previewUrl} target="_blank" rel="noopener noreferrer" class="btn-whatsapp mt-4 inline-flex text-sm">
+        Test WhatsApp
+      </a>
+    </div>
+  </div>
+</AdminLayout>

@@ -1,0 +1,51 @@
+---
+import type { LandingContent } from '../../types/database';
+
+interface Props {
+  content: LandingContent | null;
+}
+
+const { content } = Astro.props;
+const metadata = (content?.metadata ?? {}) as Record<string, string[]>;
+const steps = metadata.steps ?? [
+  'Pilih template',
+  'Pilih paket',
+  'Kirim data pasangan',
+  'Website diproses',
+  'Website siap dibagikan',
+];
+---
+
+<section class="section-padding bg-white-soft">
+  <div class="section-container">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="text-sm font-medium uppercase tracking-[0.2em] text-gold">Proses</p>
+      <h2 class="mt-2 font-display text-3xl text-charcoal sm:text-4xl">
+        {content?.title ?? 'Alur Pemesanan'}
+      </h2>
+      <p class="mt-3 text-charcoal-soft">{content?.subtitle ?? 'Proses sederhana, hasil maksimal'}</p>
+    </div>
+
+    <div class="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+      {
+        steps.map((step, index) => (
+          <div class="relative text-center">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-blush/30 font-display text-lg text-brown">
+              {index + 1}
+            </div>
+            <p class="mt-4 text-sm font-medium text-charcoal">{step}</p>
+            {index < steps.length - 1 && (
+              <div class="absolute right-0 top-6 hidden h-px w-full translate-x-1/2 bg-brown/15 lg:block" />
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+export const prerender = false;
+
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '../../styles/global.css';
+
+const error = Astro.url.searchParams.get('error');
+const errorMessages: Record<string, string> = {
+  missing_fields: 'Email dan password wajib diisi.',
+  invalid_credentials: 'Email atau password salah.',
+};
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login Admin — MOMENA</title>
+  </head>
+  <body class="flex min-h-screen items-center justify-center bg-cream px-4">
+    <div class="w-full max-w-md">
+      <div class="mb-8 text-center">
+        <h1 class="font-display text-3xl font-semibold text-charcoal">MOMENA</h1>
+        <p class="mt-2 text-sm text-charcoal-soft">Admin Panel</p>
+      </div>
+
+      <div class="card-soft">
+        {error && (
+          <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            {errorMessages[error] ?? 'Login gagal. Coba lagi.'}
+          </div>
+        )}
+
+        <form action="/api/auth/login" method="POST" class="space-y-4">
+          <div>
+            <label for="email" class="label-field">Email</label>
+            <input id="email" name="email" type="email" required class="input-field" placeholder="admin@momena.id" />
+          </div>
+          <div>
+            <label for="password" class="label-field">Password</label>
+            <input id="password" name="password" type="password" required class="input-field" placeholder="••••••••" />
+          </div>
+          <button type="submit" class="btn-primary w-full">Masuk</button>
+        </form>
+      </div>
+
+      <p class="mt-6 text-center text-xs text-charcoal-soft">
+        <a href="/" class="hover:text-brown">← Kembali ke situs</a>
+      </p>
+    </div>
+  </body>
+</html>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

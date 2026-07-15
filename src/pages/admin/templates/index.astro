@@ -1,0 +1,64 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import DataTable from '../../../components/admin/DataTable.astro';
+import { formatCurrency, getCategoryLabel } from '../../../lib/utils';
+
+const supabase = Astro.locals.supabase;
+const success = Astro.url.searchParams.get('success');
+
+const { data: templates } = await supabase
+  .from('templates')
+  .select('*')
+  .order('created_at', { ascending: false });
+---
+
+<AdminLayout title="Katalog Template — MOMENA Admin">
+  <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Katalog Template</h1>
+      <p class="text-sm text-gray-500">Kelola template website couple</p>
+    </div>
+    <a href="/admin/templates/create" class="btn-primary text-sm">+ Tambah Template</a>
+  </div>
+
+  {success && (
+    <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+      Data berhasil {success === 'created' ? 'ditambahkan' : success === 'updated' ? 'diperbarui' : 'dihapus'}.
+    </div>
+  )}
+
+  <DataTable columns={[
+    { key: 'title', label: 'Judul' },
+    { key: 'category', label: 'Kategori' },
+    { key: 'price', label: 'Harga Mulai' },
+    { key: 'status', label: 'Status' },
+  ]}>
+    <Fragment slot="rows">
+      {
+        (templates ?? []).map((t) => (
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-sm font-medium">{t.title}</td>
+            <td class="px-4 py-3 text-sm">{getCategoryLabel(t.category)}</td>
+            <td class="px-4 py-3 text-sm">{formatCurrency(t.price_start)}</td>
+            <td class="px-4 py-3 text-sm">
+              <span class:list={[t.is_active ? 'text-green-600' : 'text-red-500']}>
+                {t.is_active ? 'Aktif' : 'Nonaktif'}
+              </span>
+              {t.is_featured && <span class="ml-2 text-xs text-gold">★ Featured</span>}
+            </td>
+            <td class="px-4 py-3 text-right text-sm">
+              <a href={`/admin/templates/${t.id}/edit`} class="text-brown hover:underline">Edit</a>
+              <form action="/api/admin/templates" method="POST" class="ml-3 inline" onsubmit="return confirm('Hapus template ini?')">
+                <input type="hidden" name="action" value="delete" />
+                <input type="hidden" name="id" value={t.id} />
+                <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+              </form>
+            </td>
+          </tr>
+        ))
+      }
+    </Fragment>
+  </DataTable>
+</AdminLayout>

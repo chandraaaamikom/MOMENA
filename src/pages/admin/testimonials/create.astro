@@ -1,0 +1,31 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import FormField from '../../../components/admin/FormField.astro';
+
+const error = Astro.url.searchParams.get('error');
+---
+
+<AdminLayout title="Tambah Testimoni — MOMENA Admin">
+  <div class="mb-6">
+    <a href="/admin/testimonials" class="text-sm text-brown hover:underline">← Kembali</a>
+    <h1 class="mt-2 text-2xl font-semibold">Tambah Testimoni</h1>
+  </div>
+
+  {error && <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+  <form action="/api/admin/testimonials" method="POST" class="admin-card max-w-2xl">
+    <input type="hidden" name="action" value="create" />
+    <FormField label="Nama Klien" name="client_name" required />
+    <FormField label="Peran / Jabatan" name="role" placeholder="Pengantin Wanita" />
+    <FormField label="Pesan Testimoni" name="message" type="textarea" rows={4} required />
+    <FormField label="Rating (1-5)" name="rating" type="number" value={5} />
+    <FormField label="URL Foto" name="image_url" placeholder="https://..." />
+    <label class="mb-4 flex items-center gap-2 text-sm">
+      <input type="checkbox" name="is_active" checked class="rounded border-gray-300" />
+      Aktif
+    </label>
+    <button type="submit" class="btn-primary">Simpan Testimoni</button>
+  </form>
+</AdminLayout>

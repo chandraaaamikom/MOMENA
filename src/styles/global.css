@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #faf7f2;
+  --color-cream-dark: #f0ebe3;
+  --color-blush: #e8c4c4;
+  --color-blush-deep: #c99595;
+  --color-brown: #6b5344;
+  --color-brown-light: #8a7263;
+  --color-gold: #b8956a;
+  --color-gold-muted: #d4bc94;
+  --color-charcoal: #2c2825;
+  --color-charcoal-soft: #4a4541;
+  --color-white-soft: #fffcf8;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-cream text-charcoal antialiased;
+    font-family: var(--font-body);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    @apply font-medium tracking-tight text-charcoal;
+  }
+}
+
+@layer components {
+  .section-container {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-6 lg:px-8;
+  }
+
+  .section-padding {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brown px-6 py-3 text-sm font-medium text-white-soft transition hover:bg-charcoal focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-brown/20 bg-white-soft px-6 py-3 text-sm font-medium text-brown transition hover:border-brown/40 hover:bg-cream-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown;
+  }
+
+  .btn-whatsapp {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1fb855] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#25D366];
+  }
+
+  .card-soft {
+    @apply rounded-2xl border border-brown/10 bg-white-soft p-6 shadow-sm;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-brown/15 bg-white-soft px-4 py-2.5 text-sm text-charcoal placeholder:text-charcoal-soft/50 transition focus:border-blush-deep focus:outline-none focus:ring-2 focus:ring-blush/30;
+  }
+
+  .label-field {
+    @apply mb-1.5 block text-sm font-medium text-charcoal-soft;
+  }
+
+  .admin-card {
+    @apply rounded-xl border border-gray-200 bg-white p-6 shadow-sm;
+  }
+}

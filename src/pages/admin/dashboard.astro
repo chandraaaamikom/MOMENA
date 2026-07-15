@@ -1,0 +1,98 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import StatusBadge from '../../components/admin/StatusBadge.astro';
+import { formatDateShort } from '../../lib/utils';
+
+const supabase = Astro.locals.supabase;
+
+const [
+  { count: templateCount },
+  { count: packageCount },
+  { count: leadCount },
+  { count: newLeadCount },
+  { count: dealCount },
+  { data: recentLeads },
+] = await Promise.all([
+  supabase.from('templates').select('*', { count: 'exact', head: true }),
+  supabase.from('packages').select('*', { count: 'exact', head: true }),
+  supabase.from('leads').select('*', { count: 'exact', head: true }),
+  supabase.from('leads').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+  supabase.from('leads').select('*', { count: 'exact', head: true }).eq('status', 'deal'),
+  supabase
+    .from('leads')
+    .select('*, templates(title), packages(name)')
+    .order('created_at', { ascending: false })
+    .limit(5),
+]);
+
+const stats = [
+  { label: 'Total Template', value: templateCount ?? 0, color: 'bg-blush/30 text-brown' },
+  { label: 'Total Paket', value: packageCount ?? 0, color: 'bg-gold-muted/30 text-brown' },
+  { label: 'Total Leads', value: leadCount ?? 0, color: 'bg-cream-dark text-charcoal' },
+  { label: 'Lead Baru', value: newLeadCount ?? 0, color: 'bg-blue-100 text-blue-700' },
+  { label: 'Lead Deal', value: dealCount ?? 0, color: 'bg-green-100 text-green-700' },
+];
+---
+
+<AdminLayout title="Dashboard — MOMENA Admin">
+  <div class="mb-8">
+    <h1 class="text-2xl font-semibold text-gray-900">Dashboard</h1>
+    <p class="text-sm text-gray-500">Ringkasan aktivitas MOMENA</p>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+    {
+      stats.map((stat) => (
+        <div class="admin-card">
+          <p class="text-sm text-gray-500">{stat.label}</p>
+          <p class:list={['mt-2 text-3xl font-semibold', stat.color.includes('text-') ? '' : '']}>
+            <span class:list={['inline-flex rounded-lg px-2 py-1', stat.color]}>{stat.value}</span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="admin-card mt-8">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-lg font-semibold">Lead Terbaru</h2>
+      <a href="/admin/leads" class="text-sm text-brown hover:underline">Lihat Semua</a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead>
+          <tr>
+            <th class="px-4 py-2 text-left text-xs font-medium uppercase text-gray-500">Tanggal</th>
+            <th class="px-4 py-2 text-left text-xs font-medium uppercase text-gray-500">Template</th>
+            <th class="px-4 py-2 text-left text-xs font-medium uppercase text-gray-500">Paket</th>
+            <th class="px-4 py-2 text-left text-xs font-medium uppercase text-gray-500">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {
+            (recentLeads ?? []).map((lead) => (
+              <tr>
+                <td class="px-4 py-3 text-sm text-gray-600">
+                  <a href={`/admin/leads/${lead.id}`} class="hover:text-brown">
+                    {formatDateShort(lead.created_at)}
+                  </a>
+                </td>
+                <td class="px-4 py-3 text-sm">{lead.templates?.title ?? '—'}</td>
+                <td class="px-4 py-3 text-sm">{lead.packages?.name ?? '—'}</td>
+                <td class="px-4 py-3">
+                  <StatusBadge status={lead.status} />
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      {(recentLeads ?? []).length === 0 && (
+        <p class="py-8 text-center text-sm text-gray-500">Belum ada lead.</p>
+      )}
+    </div>
+  </div>
+</AdminLayout>

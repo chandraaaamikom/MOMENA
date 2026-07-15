@@ -1,0 +1,24 @@
+Project name: MOMENA
+
+Tech stack:
+- Astro
+- TypeScript
+- Supabase
+- Tailwind CSS
+- WhatsApp deep link integration
+
+Rules:
+- Jangan ubah stack dari Astro dan Supabase.
+- Jangan gunakan Laravel, Express, MongoDB, Firebase, atau backend lain.
+- Gunakan Supabase untuk database, auth, storage, dan lead tracking.
+- Gunakan Astro pages dan components secara rapi.
+- Jangan hardcode Supabase URL, anon key, nomor WhatsApp, atau data katalog.
+- Semua data dinamis harus berasal dari Supabase.
+- Public landing page hanya boleh membaca data aktif.
+- Admin panel wajib menggunakan Supabase Auth.
+- Halaman /admin/* wajib diproteksi login.
+- Tombol WhatsApp harus menyimpan lead dulu ke Supabase, baru redirect ke wa.me.
+- Jangan hapus file penting tanpa konfirmasi.
+- Jangan memberi kode setengah atau placeholder.
+- Semua UI harus responsive mobile, tablet, desktop.
+- Style MOMENA: romantic, elegant, soft, premium, clean.

@@ -1,0 +1,46 @@
+---
+import type { LandingContent } from '../../types/database';
+
+interface Props {
+  content: LandingContent | null;
+}
+
+const { content } = Astro.props;
+---
+
+<section id="tentang" class="section-padding bg-white-soft">
+  <div class="section-container">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="text-sm font-medium uppercase tracking-[0.2em] text-gold">Tentang Kami</p>
+      <h2 class="mt-3 font-display text-3xl text-charcoal sm:text-4xl">
+        {content?.title ?? 'Tentang MOMENA'}
+      </h2>
+      <p class="mt-2 text-lg text-brown-light">{content?.subtitle ?? 'Studio kreatif untuk website couple premium'}</p>
+    </div>
+    <div class="mx-auto mt-12 max-w-3xl">
+      <p class="text-center text-base leading-relaxed text-charcoal-soft sm:text-lg">
+        {content?.content ?? 'MOMENA adalah layanan pembuatan website couple yang menggabungkan estetika wedding invitation modern dengan pengalaman digital yang mulus.'}
+      </p>
+    </div>
+    <div class="mt-16 grid gap-6 sm:grid-cols-3">
+      {
+        [
+          { title: 'Desain Premium', desc: 'Tipografi elegan, palet romantis, layout editorial.' },
+          { title: 'Proses Mudah', desc: 'Pilih template, pilih paket, kirim data — kami urus sisanya.' },
+          { title: 'Support Responsif', desc: 'Tim MOMENA siap bantu via WhatsApp dari konsultasi hingga launch.' },
+        ].map((item) => (
+          <div class="card-soft text-center">
+            <h3 class="font-display text-xl text-charcoal">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-charcoal-soft">{item.desc}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+
+const { id } = Astro.params;
+const supabase = Astro.locals.supabase;
+const error = Astro.url.searchParams.get('error');
+
+if (!id) return Astro.redirect('/admin/faqs');
+
+const { data: faq } = await supabase.from('faqs').select('*').eq('id', id).maybeSingle();
+if (!faq) return Astro.redirect('/admin/faqs');
+---
+
+<AdminLayout title="Edit FAQ — MOMENA Admin">
+  <div class="mb-6">
+    <a href="/admin/faqs" class="text-sm text-brown hover:underline">← Kembali</a>
+    <h1 class="mt-2 text-2xl font-semibold">Edit FAQ</h1>
+  </div>
+
+  {error && <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+  <form action="/api/admin/faqs" method="POST" class="admin-card max-w-2xl">
+    <input type="hidden" name="action" value="update" />
+    <input type="hidden" name="id" value={faq.id} />
+    <FormField label="Pertanyaan" name="question" required value={faq.question} />
+    <FormField label="Jawaban" name="answer" type="textarea" rows={4} required value={faq.answer} />
+    <FormField label="Urutan" name="sort_order" type="number" value={faq.sort_order} />
+    <label class="mb-4 flex items-center gap-2 text-sm">
+      <input type="checkbox" name="is_active" checked={faq.is_active} class="rounded border-gray-300" />
+      Aktif
+    </label>
+    <button type="submit" class="btn-primary">Perbarui FAQ</button>
+  </form>
+</AdminLayout>

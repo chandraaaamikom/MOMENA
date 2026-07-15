@@ -1,0 +1,28 @@
+---
+interface Props {
+  userEmail?: string | null;
+}
+
+const { userEmail } = Astro.props;
+---
+
+<header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-gray-200 bg-white/80 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+  <div class="lg:hidden">
+    <span class="font-display text-lg font-semibold text-charcoal">MOMENA Admin</span>
+  </div>
+  <div class="hidden lg:block">
+    <p class="text-sm text-gray-500">Kelola konten landing page MOMENA</p>
+  </div>
+  <div class="flex items-center gap-3">
+    <span class="hidden text-sm text-gray-600 sm:inline">{userEmail}</span>
+    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-blush/40 text-sm font-medium text-brown">
+      {userEmail?.charAt(0).toUpperCase() ?? 'A'}
+    </div>
+  </div>
+</header>
+
+<style>
+  .font-display {
+    font-family: var(--font-display);
+  }
+</style>

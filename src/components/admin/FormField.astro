@@ -1,0 +1,60 @@
+---
+interface Props {
+  label: string;
+  name: string;
+  type?: string;
+  value?: string | number;
+  required?: boolean;
+  placeholder?: string;
+  helpText?: string;
+  rows?: number;
+  options?: { value: string; label: string }[];
+}
+
+const {
+  label,
+  name,
+  type = 'text',
+  value = '',
+  required = false,
+  placeholder = '',
+  helpText,
+  rows = 4,
+  options,
+} = Astro.props;
+---
+
+<div class="mb-4">
+  <label for={name} class="label-field">{label}</label>
+  {
+    type === 'textarea' ? (
+      <textarea
+        id={name}
+        name={name}
+        rows={rows}
+        required={required}
+        placeholder={placeholder}
+        class="input-field resize-y"
+      >{value}</textarea>
+    ) : type === 'select' && options ? (
+      <select id={name} name={name} required={required} class="input-field">
+        {options.map((opt) => (
+          <option value={opt.value} selected={String(value) === opt.value}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    ) : (
+      <input
+        id={name}
+        name={name}
+        type={type}
+        value={value}
+        required={required}
+        placeholder={placeholder}
+        class="input-field"
+      />
+    )
+  }
+  {helpText && <p class="mt-1 text-xs text-gray-500">{helpText}</p>}
+</div>

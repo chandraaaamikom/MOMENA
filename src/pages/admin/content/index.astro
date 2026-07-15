@@ -1,0 +1,60 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import FormField from '../../../components/admin/FormField.astro';
+import { LANDING_SECTIONS } from '../../../types/database';
+
+const supabase = Astro.locals.supabase;
+const success = Astro.url.searchParams.get('success');
+const error = Astro.url.searchParams.get('error');
+
+const { data: sections } = await supabase
+  .from('landing_content')
+  .select('*')
+  .in('section_key', [...LANDING_SECTIONS])
+  .order('section_key');
+---
+
+<AdminLayout title="Konten Landing — MOMENA Admin">
+  <div class="mb-6">
+    <h1 class="text-2xl font-semibold">Konten Landing Page</h1>
+    <p class="text-sm text-gray-500">Perbarui teks section di halaman publik</p>
+  </div>
+
+  {success && (
+    <div class="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">Konten berhasil diperbarui.</div>
+  )}
+  {error && (
+    <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
+  )}
+
+  <div class="space-y-8">
+    {
+      (sections ?? []).map((section) => {
+        const metadata = section.metadata as Record<string, unknown>;
+        const metadataJson = JSON.stringify(metadata, null, 2);
+
+        return (
+          <form action="/api/admin/content" method="POST" class="admin-card">
+            <input type="hidden" name="section_key" value={section.section_key} />
+            <h2 class="mb-4 text-lg font-semibold capitalize">{section.section_key.replace('_', ' ')}</h2>
+            <FormField label="Judul" name="title" value={section.title} />
+            <FormField label="Subjudul" name="subtitle" value={section.subtitle} />
+            <FormField label="Konten" name="content" type="textarea" rows={3} value={section.content} />
+            <FormField label="URL Gambar" name="image_url" value={section.image_url} />
+            <FormField
+              label="Metadata (JSON)"
+              name="metadata"
+              type="textarea"
+              rows={4}
+              value={metadataJson}
+              helpText="Contoh: steps array untuk order_flow, cta labels untuk hero"
+            />
+            <button type="submit" class="btn-primary text-sm">Simpan Section</button>
+          </form>
+        );
+      })
+    }
+  </div>
+</AdminLayout>

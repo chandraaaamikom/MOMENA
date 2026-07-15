@@ -1,11 +1,58 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+export const prerender = false;
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import PublicLayout from '../layouts/PublicLayout.astro';
+import Navbar from '../components/public/Navbar.astro';
+import Hero from '../components/public/Hero.astro';
+import AboutSection from '../components/public/AboutSection.astro';
+import TemplateGrid from '../components/public/TemplateGrid.astro';
+import PackageSection from '../components/public/PackageSection.astro';
+import OrderFlowSection from '../components/public/OrderFlowSection.astro';
+import PortfolioSection from '../components/public/PortfolioSection.astro';
+import TestimonialSection from '../components/public/TestimonialSection.astro';
+import FAQSection from '../components/public/FAQSection.astro';
+import WhatsAppCTA from '../components/public/WhatsAppCTA.astro';
+import Footer from '../components/public/Footer.astro';
+import {
+  getLandingSection,
+  getActiveTemplates,
+  getActivePackages,
+  getActivePortfolios,
+  getActiveTestimonials,
+  getActiveFaqs,
+} from '../lib/supabase';
+import { buildWhatsAppRedirectPath } from '../lib/whatsapp';
+
+const supabase = Astro.locals.supabase;
+
+const [heroContent, aboutContent, orderFlowContent, ctaContent, templates, packages, portfolios, testimonials, faqs] =
+  await Promise.all([
+    getLandingSection(supabase, 'hero'),
+    getLandingSection(supabase, 'about'),
+    getLandingSection(supabase, 'order_flow'),
+    getLandingSection(supabase, 'cta_final'),
+    getActiveTemplates(supabase, { featured: true, limit: 6 }),
+    getActivePackages(supabase),
+    getActivePortfolios(supabase),
+    getActiveTestimonials(supabase),
+    getActiveFaqs(supabase),
+  ]);
+
+const whatsappUrl = buildWhatsAppRedirectPath();
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<PublicLayout>
+  <Navbar whatsappUrl={whatsappUrl} />
+  <main>
+    <Hero content={heroContent} whatsappUrl={whatsappUrl} />
+    <AboutSection content={aboutContent} />
+    <TemplateGrid templates={templates} />
+    <PackageSection packages={packages} />
+    <OrderFlowSection content={orderFlowContent} />
+    <PortfolioSection portfolios={portfolios} />
+    <TestimonialSection testimonials={testimonials} />
+    <FAQSection faqs={faqs} />
+    <WhatsAppCTA content={ctaContent} whatsappUrl={whatsappUrl} />
+  </main>
+  <Footer />
+</PublicLayout>

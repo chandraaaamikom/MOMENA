@@ -1,0 +1,39 @@
+---
+export const prerender = false;
+
+import AdminLayout from '../../../../layouts/AdminLayout.astro';
+import FormField from '../../../../components/admin/FormField.astro';
+
+const { id } = Astro.params;
+const supabase = Astro.locals.supabase;
+const error = Astro.url.searchParams.get('error');
+
+if (!id) return Astro.redirect('/admin/portfolios');
+
+const { data: item } = await supabase.from('portfolios').select('*').eq('id', id).maybeSingle();
+if (!item) return Astro.redirect('/admin/portfolios');
+---
+
+<AdminLayout title={`Edit Portfolio — MOMENA Admin`}>
+  <div class="mb-6">
+    <a href="/admin/portfolios" class="text-sm text-brown hover:underline">← Kembali</a>
+    <h1 class="mt-2 text-2xl font-semibold">Edit Portfolio</h1>
+  </div>
+
+  {error && <div class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+
+  <form action="/api/admin/portfolios" method="POST" class="admin-card max-w-2xl">
+    <input type="hidden" name="action" value="update" />
+    <input type="hidden" name="id" value={item.id} />
+    <FormField label="Judul" name="title" required value={item.title} />
+    <FormField label="Nama Klien" name="client_name" required value={item.client_name} />
+    <FormField label="Deskripsi" name="description" type="textarea" rows={3} required value={item.description} />
+    <FormField label="URL Gambar" name="image_url" required value={item.image_url} />
+    <FormField label="URL Website" name="website_url" value={item.website_url} />
+    <label class="mb-4 flex items-center gap-2 text-sm">
+      <input type="checkbox" name="is_active" checked={item.is_active} class="rounded border-gray-300" />
+      Aktif
+    </label>
+    <button type="submit" class="btn-primary">Perbarui Portfolio</button>
+  </form>
+</AdminLayout>
